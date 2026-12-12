@@ -31,7 +31,8 @@ void MetricExtractor::RegisterMetric(std::unique_ptr<IMetric> metric) { metrics.
  */
 MetricResults MetricExtractor::Get(const function::Function &func) const {
     // здесь ваш код
-    return {};
+    return metrics | rv::transform([&func](auto &&metric) { return metric->Calculate(func); }) |
+           rs::to<MetricResults>();
 }
 
 }  // namespace analyzer::metric

@@ -20,10 +20,16 @@
 namespace analyzer::metric_accumulator::metric_accumulator_impl {
 
 void SumAverageAccumulator::Accumulate(const metric::MetricResult &metric_result) {
+    if (is_finalized) {
+        throw std::runtime_error("SumAverageAccumulator::Accumulate() called after Finalize()");
+    }
     sum += std::get<int>(metric_result.value);
     count++;
 }
 void SumAverageAccumulator::Finalize() {
+    if (count == 0) {
+        throw std::runtime_error("Divide by zero");
+    }
     average = static_cast<double>(sum) / count;
     is_finalized = true;
 }
@@ -36,8 +42,9 @@ void SumAverageAccumulator::Reset() {
 }
 
 SumAverageAccumulator::SumAverage SumAverageAccumulator::Get() const {
-    if (!is_finalized)
-        throw std::runtime_error("CategoricalAccumulator::Get() called before Finalize()");
+    if (!is_finalized) {
+        throw std::runtime_error("SumAverageAccumulator::Get() called before Finalize()");
+    }
     return {sum, average};
 }
 }  // namespace analyzer::metric_accumulator::metric_accumulator_impl

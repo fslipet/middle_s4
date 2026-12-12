@@ -20,6 +20,9 @@
 namespace analyzer::metric_accumulator::metric_accumulator_impl {
 
 void CategoricalAccumulator::Accumulate(const metric::MetricResult &metric_result) {
+    if (is_finalized) {
+        throw std::runtime_error("CategoricalAccumulator::Accumulate() called after Finalize()");
+    }
     categories_freq[std::get<std::string>(metric_result.value)]++;
 }
 
@@ -31,8 +34,9 @@ void CategoricalAccumulator::Reset() {
 }
 
 const std::unordered_map<std::string, int> &CategoricalAccumulator::Get() const {
-    if (!is_finalized)
+    if (!is_finalized) {
         throw std::runtime_error("CategoricalAccumulator::Get() called before Finalize()");
+    }
     return categories_freq;
 }
 }  // namespace analyzer::metric_accumulator::metric_accumulator_impl

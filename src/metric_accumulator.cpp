@@ -1,5 +1,6 @@
 #include "metric_accumulator.hpp"
 
+#include <stdexcept>
 #include <unistd.h>
 
 #include <algorithm>
@@ -32,6 +33,13 @@ namespace analyzer::metric_accumulator {
  */
 void MetricsAccumulator::AccumulateNextFunctionResults(const std::vector<metric::MetricResult> &metric_results) const {
     // здесь ваш код
+    rs::for_each(metric_results, [this](auto &&metric) {
+        if (auto it = accumulators.find(metric.metric_name); it != accumulators.end()) {
+            it->second->Accumulate(metric);
+        } else {
+            throw std::runtime_error(std::format("Unregistered metric{} ", metric.metric_name));
+        }
+    });
 }
 /**
  * @brief Сбрасывает состояние всех аккумуляторов.
@@ -42,6 +50,7 @@ void MetricsAccumulator::AccumulateNextFunctionResults(const std::vector<metric:
  */
 void MetricsAccumulator::ResetAccumulators() {
     // здесь ваш код
+    rs::for_each(accumulators | rv::values, &IAccumulator::Reset);
 }
 
 }  // namespace analyzer::metric_accumulator

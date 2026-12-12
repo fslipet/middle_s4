@@ -1,5 +1,6 @@
 #include "metric_accumulator_impl/average_accumulator.hpp"
 
+#include <stdexcept>
 #include <unistd.h>
 
 #include <algorithm>
@@ -20,10 +21,16 @@
 namespace analyzer::metric_accumulator::metric_accumulator_impl {
 
 void AverageAccumulator::Accumulate(const metric::MetricResult &metric_result) {
+    if (is_finalized) {
+        throw std::runtime_error("AverageAccumulator::Accumulate() called after Finalize()");
+    }
     sum += std::get<int>(metric_result.value);
     count++;
 }
 void AverageAccumulator::Finalize() {
+    if (count == 0) {
+        throw std::runtime_error("Divide by zero");
+    }
     average = static_cast<double>(sum) / count;
     is_finalized = true;
 }
@@ -36,8 +43,9 @@ void AverageAccumulator::Reset() {
 }
 
 double AverageAccumulator::Get() const {
-    if (!is_finalized)
+    if (!is_finalized) {
         throw std::runtime_error("AverageAccumulator::Get() called before Finalize()");
+    }
     return average;
 }
 }  // namespace analyzer::metric_accumulator::metric_accumulator_impl

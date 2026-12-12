@@ -65,5 +65,15 @@ MetricResult::ValueType CyclomaticComplexityMetric::CalculateImpl(const function
     // в цикле (это допустимо, так как вы работаете со строковым представлением AST,
     // а не с исходным кодом напрямую).
 
+    int result = 1;
+    for (const auto &node : complexity_nodes) {
+        size_t pos = 0;
+        while ((pos = function_ast.find(node, pos)) != std::string::npos) {
+            ++result;
+            ++pos;
+        }
+    }
+
+    return result;
 }
 }  // namespace analyzer::metric::metric_impl

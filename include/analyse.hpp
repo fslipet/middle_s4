@@ -40,11 +40,18 @@ namespace rs = std::ranges;
  */
 auto AnalyseFunctions(const std::vector<std::string> &files,
                       const analyzer::metric::MetricExtractor &metric_extractor) {
+    using namespace analyzer;
     // здесь ваш код
+
+    return files | rv::transform([](auto &&file) { return file::File(file); }) |
+           rv::transform([](auto &&file) { return function::FunctionExtractor().Get(file); }) | rv::join |
+           rv::transform(
+               [&metric_extractor](auto &&func) { return std::make_pair(func, metric_extractor.Get(func)); }) |
+           rs::to<std::vector<std::pair<function::Function, metric::MetricResults>>>();
 }
 
 /**
- * 
+ *
  * @brief Группирует результаты анализа по классам.
  *
  * Эта функция:
@@ -63,6 +70,11 @@ auto AnalyseFunctions(const std::vector<std::string> &files,
  */
 auto SplitByClasses(const auto &analysis) {
     // здесь ваш код
+    return analysis |
+           rv::filter([](auto &&pair_func_metric) { return pair_func_metric.first.class_name.has_value(); }) |
+           rv::chunk_by([](const auto &lhs, const auto &rhs) {
+               return lhs.first.class_name.value() == rhs.first.class_name.value();
+           });
 }
 
 /**
@@ -75,6 +87,8 @@ auto SplitByClasses(const auto &analysis) {
  */
 auto SplitByFiles(const auto &analysis) {
     // здесь ваш код
+    return analysis |
+           rv::chunk_by([](const auto &lhs, const auto &rhs) { return lhs.first.filename == rhs.first.filename; });
 }
 
 /**
@@ -88,6 +102,8 @@ auto SplitByFiles(const auto &analysis) {
 void AccumulateFunctionAnalysis(const auto &analysis,
                                 const analyzer::metric_accumulator::MetricsAccumulator &accumulator) {
     // здесь ваш код
+    rs::for_each(analysis | rv::values,
+                 [&accumulator](auto &&metrics) { accumulator.AccumulateNextFunctionResults(metrics); });
 }
 
 }  // namespace analyzer

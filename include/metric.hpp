@@ -26,8 +26,8 @@ namespace rs = std::ranges;
 namespace analyzer::metric {
 
 struct MetricResult {
-    using ValueType = int;
-    // using ValueType = std::variant<int, std::string>; // если захотите реализовывать метрику
+    // using ValueType = int;
+    using ValueType = std::variant<int, std::string>;  // если захотите реализовывать метрику
     // naming style
     std::string metric_name;  // Название метрики
     ValueType value;          // Значение метрики
@@ -36,6 +36,9 @@ struct MetricResult {
 struct IMetric {
     virtual ~IMetric() = default;
     MetricResult Calculate(const function::Function &f) const {
+        if (f.ast.empty()) {
+            throw std::runtime_error("AST is empty");
+        }
         return MetricResult{.metric_name = Name(), .value = CalculateImpl(f)};
     }
 
