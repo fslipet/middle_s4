@@ -18,6 +18,7 @@
 #include <vector>
 
 namespace analyzer::metric::metric_impl {
+
 std::string NamingStyleMetric::Name() const { return kName; }
 
 MetricResult::ValueType NamingStyleMetric::CalculateImpl(const function::Function &f) const {
