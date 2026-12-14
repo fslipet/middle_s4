@@ -13,6 +13,7 @@
 #include <ranges>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -66,13 +67,13 @@ MetricResult::ValueType CyclomaticComplexityMetric::CalculateImpl(const function
     // а не с исходным кодом напрямую).
 
     int result = 1;
-    for (const auto &node : complexity_nodes) {
+    std::ranges::for_each(complexity_nodes, [&result, func_ast = std::as_const(function_ast)](auto &&node) {
         size_t pos = 0;
-        while ((pos = function_ast.find(node, pos)) != std::string::npos) {
+        while ((pos = func_ast.find(node, pos)) != std::string::npos) {
             ++result;
             ++pos;
         }
-    }
+    });
 
     return result;
 }

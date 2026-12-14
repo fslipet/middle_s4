@@ -33,7 +33,8 @@ protected:
     std::vector<Function> functions;
     CountParametersMetric metric;
     FunctionExtractor extractor;
-    const std::string path = "/workspaces/middle_s4/src/metric_impl/tests/files/";
+    const fs::path source_dir = fs::path(__FILE__).parent_path();
+    const std::string path = source_dir / "files/";
 };
 
 TEST_P(CountParametersTest, ValidSetTest) {
