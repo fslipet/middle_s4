@@ -67,9 +67,9 @@ MetricResult::ValueType CyclomaticComplexityMetric::CalculateImpl(const function
     // а не с исходным кодом напрямую).
 
     int result = 1;
-    std::ranges::for_each(complexity_nodes, [&result, func_ast = std::as_const(function_ast)](auto &&node) {
+    std::ranges::for_each(complexity_nodes, [&result, func_ast = std::cref(function_ast)](auto &&node) {
         size_t pos = 0;
-        while ((pos = func_ast.find(node, pos)) != std::string::npos) {
+        while ((pos = func_ast.get().find(node, pos)) != std::string::npos) {
             ++result;
             ++pos;
         }
